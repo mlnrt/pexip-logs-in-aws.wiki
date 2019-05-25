@@ -29,8 +29,6 @@ The CloudFormation template allows you to choose if you want to:
 * process in AWS both the "audit" logs and the "support" logs or just the "support" logs.
 * try to Export the logs after wrangling in S3, to process them in AWS Glue and Athena too, or just use CloudWatch Logs.
 
-![](s3://pexip-logs-in-aws/CloudFormation template parameters.jpg)
-
 Based on your choices, CloudFormation will provision the below resources:
   - The IAM Roles, Policies for:
     - the EC2 instance which will host your Syslog server, together with the InstanceProfile to be able to attach the role to the EC2 instance.
