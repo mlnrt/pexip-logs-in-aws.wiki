@@ -103,7 +103,7 @@ If you find that some logs are missing, here are some possible reasons:
   - there are bugs in the code.
 
 # Credits
-The code of the functions "Pexip_Logs_Wrangling" and "Pexip_Logs_Export" is based on the code written by 
+The code of the Lambda functions "Pexip_Logs_Wrangling" and "Pexip_Logs_Export" is based on the code written by 
   @ V.Megler 
   @ Amazon.com 
   @ August 2017  
