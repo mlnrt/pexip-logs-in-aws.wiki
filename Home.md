@@ -101,3 +101,10 @@ If you find that some logs are missing, here are some possible reasons:
     - the logs were not wrangled properly by the "Pexip_Logs_Wrangling" function,
     - logs were received corrupted,
   - there are bugs in the code.
+
+# Credits
+The code of the functions "Pexip_Logs_Wrangling" and "Pexip_Logs_Export" is based on the code written by 
+  @ V.Megler 
+  @ Amazon.com 
+  @ August 2017  
+provided in this blog post: https://aws.amazon.com/blogs/mt/how-to-export-ec2-instance-execution-logs-to-an-s3-bucket-using-cloudwatch-logs-lambda-and-cloudformation/
