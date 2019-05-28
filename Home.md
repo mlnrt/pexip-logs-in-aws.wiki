@@ -1,4 +1,7 @@
-Welcome to the pexip-logs-in-aws wiki!
+# pexip-logs-in-aws
+Pexip Infinity log analysis in the AWS cloud
+
+![](images/pexip-logs-in-aws.jpg)
 
 # What is the purpose of this project?
 This is an experiment of using AWS built-in log management, query and analytics tools to help with troubleshooting and searching through the logs of the Pexip Infinity video-conferencing platform.
@@ -17,8 +20,8 @@ I have created a demo which I published on YouTube in two parts:
 
 # How do I get started?
 * Create an S3 bucket in your AWS account to store the code, and config files
-  - Download this repository
-  - Copy the files from the repository "code_and_config/" into a "code/" 'folder' inside your S3 bucket
+* Download this repository
+* Copy the files from the repository "code_and_config/" into a "code/" 'folder' inside your S3 bucket
 * Create a CloudFormation Stack using the "cf_template.yaml" and give your bucket name when asked for it
 * Deploy manually an EC2 linux instance, install on it a Syslog server and CloudWatch Agent, configure it (see the details below in the section "Configuration of the CloudWatch Logs Agent") and apply to the EC2 instance the IAM Role "Role_for_EC2_Syslog_Server" provisioned by the CloudFormation template
 
@@ -36,6 +39,8 @@ The CloudFormation template allows you to choose if you want to:
 * process in AWS both the "audit" logs and the "support" logs or just the "support" logs.
 * try to Export the logs after wrangling in S3, to process them in AWS Glue and Athena too, or just use CloudWatch Logs.
 
+![](images/cloudformation-template-prarameters.jpg)
+
 Based on your choices, CloudFormation will provision the below resources:
   - The IAM Roles, Policies for:
     - the EC2 instance which will host your Syslog server, together with the InstanceProfile to be able to attach the role to the EC2 instance.
@@ -48,6 +53,9 @@ Based on your choices, CloudFormation will provision the below resources:
   - The subscription for the log-wrangling Lambda Function to the CloudWatch Logs' log groups of the Pexip Infinity "support" and "audit" logs
   - The Lambda Functions to create the Glue Tables and Tartitions (if you chose the option #2)
   - The Glue Databases and Crawlers (if you chose the option #2)
+  
+![](images/cf-template-designer-p2.png)
+![](images/cf-template-designer-p1.png)
 
 ## What the template does NOT include?
 The CloudFormation template does not include:
@@ -104,7 +112,7 @@ If you find that some logs are missing, here are some possible reasons:
 
 # Credits
 The code of the Lambda functions "Pexip_Logs_Wrangling" and "Pexip_Logs_Export" is based on the code written by 
-  @ V.Megler 
-  @ Amazon.com 
-  @ August 2017  
-provided in this blog post: https://aws.amazon.com/blogs/mt/how-to-export-ec2-instance-execution-logs-to-an-s3-bucket-using-cloudwatch-logs-lambda-and-cloudformation/
+  @V.Megler 
+  @Amazon.com 
+  @August 2017  
+provided in this blog post: https://aws.amazon.com/blogs/mt/how-to-export-ec2-instance-execution-logs-to-an-s3-bucket-using-cloudwatch-logs-lambda-and-cloudformation/logs-lambda-and-cloudformation/
