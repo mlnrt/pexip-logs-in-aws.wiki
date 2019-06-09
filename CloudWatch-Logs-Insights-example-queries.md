@@ -2,17 +2,44 @@ Here are some examples of CloudWatch Logs Insights queries.
 
 # Queries on the support logs
 ## Troubleshooting Queries
-#### List Call IDs
+#### List all the log messages for a particular Call_id
+`fields @message
+| filter log_message.Call_id like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b' or log_message.Uuid like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b'| sort originating_date, originating_time desc`
+#### Extract important fields from all the log messages for a particular Call_id between 2 IP addresses
+`fields log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Detail.status as Detail_Status, log_message.Detail.call_type as Detail_Call_Type, log_message.Detail.sdp as Detail_SDP
+| filter (log_message.Call_id like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b' or log_message.Uuid like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
+| sort originating_date, originating_time desc`
+
+For the log messages which have those nested fields inside the _Detail_ field, it will show the _status_, _call_type_ and _sdp_. Log messages which do not have these nested fields inside the _Detail_ field will have those blank
+#### Extract important fields from all the log messages for SIP calls between 2 IP addresses
+`fields log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Transport as Transport, log_message.Detail.0 as SIP_Header , log_message.Detail.Detail as SIP_Message_SDP 
+| filter (name like 'support.sip') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
+| sort originating_date, originating_time desc`
+
+For SIP log messages, the _log_message.Detail_ field contains a list of all the lines of the SIP message:
+
+`["SIP/2.0 200 OK","Via: SIP/2.0/TLS 10.1.1.1:5061",...]`
+
+And for most log messages, CloudWatch Logs Insights explodes this into
+
+`log_message.Detail.0 = "SIP/2.0 200 OK"`
+
+`log_message.Detail.1 = "Via: SIP/2.0/TLS 10.1.1.1:5061"`
+
+So retrieving `log_message.Detail.0` will extract give us the type of SIP message this log is about.
+
+The problem is that it seems there is a bug (or it is a purposely built limit) as CloudWatch Logs Insights does NOT explode that list if there are too many items in it, like in SIP INVITE messages which contain the SDP. So for such logs `log_message.Detail.0` shows a blank value in that column.
+#### List Call IDs by 1 hour periods
 `fields log_message.Call_id as ListOfCallIDs
-| stats count(ListOfCallIDs) as NumberOfLogMessages by ListOfCallIDs
+| stats count(ListOfCallIDs) as NumberOfLogMessages bin(1h) as Hour, ListOfCallIDs
 | filter ListOfCallIDs like ''
 | sort originating_date, originating_time desc`
 
-Originally I just wanted the list of unique Call IDs values during the chosen period. But I couldn't find any 'group by' function. The only work around I found is to use the `stats` command, counting the number of log messages with the same Call ID and aggregate it by Call ID.
+Originally I just wanted the list of unique _Call IDs_ values during the chosen period. But I couldn't find any _group by_ function. The only work around I found is to use the `stats` command, counting the number of log messages with the same Call ID and aggregate it by Call ID.
 
 This query lists all the Call IDs (during the period selected in the CloudWatch Logs Insights interface) and count the number of log messages which contain that call ID, sorted by date and time.
 
-Normally `filter ListOfCallIDs like ''` is checking that the ListOfCallIDs has content. This is done to eliminate the row which shows the count of log messages without a "log_message.Call_id" field. According to the documentation, `filter not isempty(ListOfCallIDs)` should work but it doesn't and I haven't found why yet.
+Normally `filter ListOfCallIDs like ''` is checking that the _ListOfCallIDs_ has content. This is done to eliminate the row which shows the count of log messages without a _log_message.Call_id_ field. According to the documentation, `filter not isempty(ListOfCallIDs)` should work but it doesn't and I haven't found why yet.
 ## Analytics Queries
 ####  Count the number of support log messages per day with a log level of "ERROR"
 `stats count(name) as NumberOfErrorLevelLogs by bin(1d) as Date
