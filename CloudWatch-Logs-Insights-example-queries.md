@@ -12,7 +12,7 @@ Here are some examples of CloudWatch Logs Insights queries.
 
 For the log messages which have those nested fields inside the _Detail_ field, it will show the _status_, _call_type_ and _sdp_. Log messages which do not have these nested fields inside the _Detail_ field will have those blank
 #### Extract important fields from all the log messages for SIP calls between 2 IP addresses
-`fields log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Transport as Transport, log_message.Detail.0 as SIP_Header , log_message.Detail.Detail as SIP_Message_SDP 
+`fields originating_date, originating_time, log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Transport as Transport, log_message.Detail.0 as SIP_Header , log_message.Detail.Detail as SIP_Message_SDP 
 | filter (name like 'support.sip') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
 | sort originating_date, originating_time desc`
 
