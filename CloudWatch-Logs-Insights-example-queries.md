@@ -29,6 +29,8 @@ And for most log messages, CloudWatch Logs Insights explodes this into
 So retrieving `log_message.Detail.0` will extract give us the type of SIP message this log is about.
 
 The problem is that it seems there is a bug (or it is a purposely built limit) as CloudWatch Logs Insights does NOT explode that list if there are too many items in it, like in SIP INVITE messages which contain the SDP. So for such logs `log_message.Detail.0` shows a blank value in that column.
+
+![](images/query-sip-call-details.jpg)
 #### Extract Conferences' participants' information
 This query lists, for each conference:
 * the conference ID
