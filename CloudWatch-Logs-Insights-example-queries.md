@@ -6,11 +6,13 @@ Here are some examples of CloudWatch Logs Insights queries.
 `fields @message
 | filter log_message.Call_id like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b' or log_message.Uuid like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b'| sort originating_date, originating_time desc`
 #### Extract important fields from all the log messages for a particular Call_id between 2 IP addresses
-`fields log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Detail.status as Detail_Status, log_message.Detail.call_type as Detail_Call_Type, log_message.Detail.sdp as Detail_SDP
+`fields log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Detail.status as Status, log_message.Detail.call_type as Call_Type, log_message.Detail.sdp as SDP
 | filter (log_message.Call_id like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b' or log_message.Uuid like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
 | sort originating_date, originating_time desc`
 
 For the log messages which have those nested fields inside the _Detail_ field, it will show the _status_, _call_type_ and _sdp_. Log messages which do not have these nested fields inside the _Detail_ field will have those blank
+
+![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-callid-details.jpg)
 #### Extract important fields from all the log messages for SIP calls between 2 IP addresses
 `fields originating_date, originating_time, log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Transport as Transport, log_message.Detail.0 as SIP_Header , log_message.Detail.Detail as SIP_Message_SDP 
 | filter (name like 'support.sip') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
@@ -30,7 +32,7 @@ So retrieving `log_message.Detail.0` will extract give us the type of SIP messag
 
 The problem is that it seems there is a bug (or it is a purposely built limit) as CloudWatch Logs Insights does NOT explode that list if there are too many items in it, like in SIP INVITE messages which contain the SDP. So for such logs `log_message.Detail.0` shows a blank value in that column.
 
-![](images/query-sip-call-details.jpg)
+![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-sip-call-details.jpg)
 #### Extract Conferences' participants' information
 This query lists, for each conference:
 * the conference ID
@@ -44,12 +46,14 @@ This query lists, for each conference:
 `| filter log_message.Conference_ID like '' and log_message.Call_id like ''`
 `| sort originating_date, originating_time desc`
 
-![](images/query-conference-details.jpg)
+![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-conference-details.jpg)
 #### List Call IDs by 1 hour periods
 `fields log_message.Call_id as ListOfCallIDs
-| stats count(ListOfCallIDs) as NumberOfLogMessages bin(1h) as Hour, ListOfCallIDs
+| stats count(ListOfCallIDs) as NumberOfLogMessages by bin(1h) as Hour, ListOfCallIDs
 | filter ListOfCallIDs like ''
 | sort originating_date, originating_time desc`
+
+![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-list-call-ids.jpg)
 
 Originally I just wanted the list of unique _Call IDs_ values during the chosen period. But I couldn't find any _group by_ function. The only work around I found is to use the `stats` command, counting the number of log messages with the same Call ID and aggregate it by Call ID.
 
@@ -57,10 +61,13 @@ This query lists all the Call IDs (during the period selected in the CloudWatch 
 
 Normally `filter ListOfCallIDs like ''` is checking that the _ListOfCallIDs_ has content. This is done to eliminate the row which shows the count of log messages without a _log_message.Call_id_ field. According to the documentation, `filter not isempty(ListOfCallIDs)` should work but it doesn't and I haven't found why yet.
 ## Analytics Queries
-####  Count the number of support log messages per day with a log level of "ERROR"
+####  Count the number of Support log messages per day with a log level of "ERROR"
 `stats count(name) as NumberOfErrorLevelLogs by bin(1d) as Date
 | filter level like 'ERROR'`
+
+![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-count-number-log-level-error.jpg)
 ####  Count the number of conferences per day
 `stats count_distinct(log_message.Conference_ID) as NumberOfConferences by bin(1d) as Date
 | filter name like 'administrator.conference'`
 
+![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-count-number-conferences.jpg)
