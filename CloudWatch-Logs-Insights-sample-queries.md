@@ -1,4 +1,7 @@
 Here are some examples of CloudWatch Logs Insights queries.
+# CloudWatch Logs Insights documentation
+* CloudWatch Logs Insights announcement on AWS blog explaining the basics: [New – Amazon CloudWatch Logs Insights – Fast, Interactive Log Analytics](https://aws.amazon.com/blogs/aws/new-amazon-cloudwatch-logs-insights-fast-interactive-log-analytics/)
+* CloudWatch Logs Insights full documentation: [Analyze Log Data with CloudWatch Logs Insights](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html)
 
 # Queries on the support logs
 ## Troubleshooting Queries
