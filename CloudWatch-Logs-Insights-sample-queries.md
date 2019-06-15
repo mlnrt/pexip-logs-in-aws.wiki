@@ -18,7 +18,7 @@ For the log messages which have those nested fields inside the _Detail_ field, i
 ![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-callid-details.jpg)
 #### Extract important fields from all the log messages for SIP calls between 2 IP addresses
 `fields originating_date, originating_time, log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Transport as Transport, log_message.Detail.0 as SIP_Header , log_message.Detail.Detail as SIP_Message_SDP 
-| filter (name like 'support.sip') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
+| filter (name like 'support.sip') and (log_message.Detail.Call-ID like '33de5740-c93b-4e43-9cb6-edeb6d23654d')  and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
 | sort originating_date, originating_time desc`
 
 For SIP log messages, the _log_message.Detail_ field contains a list of all the lines of the SIP message:
