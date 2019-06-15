@@ -45,7 +45,7 @@ This query lists, for each conference:
 * the protocol the participant is using to connect (SIP, WebRTC, H323...)
 * the participant endpoint/client information (e.g. "TANDBERG/4136 (X8.11.4)", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
 
-`fields log_message.Conference_ID as Conference_ID, log_message.Media_node as Conference_Node, log_message.Call_id as Participant_Call_id, log_message.Remote_address as Participant_IP, log_message.Protocol as Participant_Protocol, log_message.Vendor as Participant_Endpoint `
+`fields log_message.Conference_ID as Conference_ID, log_message.Media_node as Conference_Node, log_message.Call_id as Participant_IP, log_message.Remote_address as Participant_IP, log_message.Protocol as Participant_Protocol, log_message.Vendor as Participant_Endpoint `
 `| filter log_message.Conference_ID like '' and log_message.Call_id like ''`
 `| sort originating_date, originating_time desc`
 
