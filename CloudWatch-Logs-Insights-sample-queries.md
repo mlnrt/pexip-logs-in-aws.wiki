@@ -54,7 +54,7 @@ This query lists, for each conference:
 `fields log_message.Call_id as ListOfCallIDs
 | stats count(ListOfCallIDs) as NumberOfLogMessages by bin(1h) as Hour, ListOfCallIDs
 | filter ListOfCallIDs like ''
-| sort originating_date, originating_time desc`
+| sort Hour desc`
 
 ![](https://github.com/mlnrt/pexip-logs-in-aws/blob/master/images/query-list-call-ids.jpg)
 
