@@ -10,7 +10,7 @@ Here are some examples of CloudWatch Logs Insights queries.
 | filter log_message.Call_id like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b' or log_message.Uuid like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b'| sort originating_date, originating_time desc`
 #### Extract important fields from all the log messages for a particular Call_id between 2 IP addresses
 `fields log_message.Message as Message , log_message.Src_address as Src_address, log_message.Src_port as Src_port, log_message.Dst_address as Dst_address, log_message.Dst_port as Dst_port, log_message.Detail.status as Status, log_message.Detail.call_type as Call_Type, log_message.Detail.sdp as SDP
-| filter (log_message.Call_id like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b' or log_message.Uuid like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
+| filter (log_message.Detail.Call_ID like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b' or log_message.Uuid like '111a7a0d-33ff-49f2-870d-12bb69ac3c5b') and (log_message.Src_address like '10.1.1.1' or log_message.Src_address like '18.10.18.24') and (log_message.Dst_address like '10.1.1.1' or log_message.Dst_address like '18.10.18.24')
 | sort originating_date, originating_time desc`
 
 For the log messages which have those nested fields inside the _Detail_ field, it will show the _status_, _call_type_ and _sdp_. Log messages which do not have these nested fields inside the _Detail_ field will have those blank
