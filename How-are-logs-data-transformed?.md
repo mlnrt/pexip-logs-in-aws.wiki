@@ -1,5 +1,14 @@
 -- be patient little grasshopper, I'm still working on this document --
 
+# Fields names
+## - replaced by _
+Whether it is Glue, Athena or CloudWatch Logs Insights, the do not accept fields with hyphens '-'. As such, the log Wrangling function transforms all fields name's hyphens to underscores. Examples:
+* _Call-ID_ to _Call_ID_
+* _Src-address_ to _Src_address_
+* _Content-Length_ to _Content_Length_
+
+In fact CloudWatch Logs Insights can work with field names with hyphen but you then have to use them with backticks like `` `log_message.Call-ID` `` instead of just `log_message.Call_ID` with an underscore.
+
 # Support Logs
 Example of an original RAW log message:
 
@@ -52,4 +61,4 @@ The fields inside this log message are extracted as:
 * "BytesReceived": "-"
 * "BytesSent": "119"
 * "URL": "https://myserver.mydomain.com/admin/conferencing/conference/"
-* "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36"
+* "User_Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36"
